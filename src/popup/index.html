@@ -10,6 +10,10 @@
       color: #333;
     }
     h3 { margin: 0 0 15px 0; font-size: 16px; }
+    .popup-details { margin-top: 12px; font-size: 12px; }
+    .popup-details summary { color: #666; cursor: pointer; }
+    .popup-details[open] summary { margin-bottom: 8px; }
+    #manualUrl { box-sizing: border-box; width: 100%; margin: 4px 0 8px; padding: 6px; }
     
     /* 1. 메인 컨텐츠 */
     #mainContent { display: block; }
@@ -34,80 +38,7 @@
       cursor: default;
     }
     
-    /* 2. 동영상 정보 섹션 */
-    .video-info { 
-      background-color: #f5f5f5; 
-      border: 1px solid #ddd; 
-      border-radius: 4px; 
-      padding: 10px; 
-      margin-bottom: 15px;
-    }
-    .video-info summary {
-      font-size: 13px;
-      font-weight: 700;
-      color: #333;
-      cursor: pointer;
-      list-style: none;
-    }
-    .video-info summary::-webkit-details-marker {
-      display: none;
-    }
-    .video-info summary::before {
-      content: '▾ ';
-      display: inline-block;
-      transition: transform 0.2s ease;
-    }
-    .video-info[open] summary::before {
-      transform: rotate(180deg);
-    }
-    .video-info-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      line-height: 1.3;
-    }
-    .video-info-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      line-height: 1.3;
-    }
-    .meta-label {
-      color: #666;
-      min-width: 65px;
-      flex-shrink: 0;
-    }
-    .meta-value {
-      color: #333;
-      text-align: right;
-      word-break: break-word;
-      flex: 1;
-    }
-    .video-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #333;
-      margin-bottom: 0;
-      word-break: break-word;
-    }
-    .video-url {
-      font-size: 11px;
-      color: #0066cc;
-      word-break: break-all;
-      cursor: pointer;
-      text-decoration: underline;
-      display: inline-block;
-      text-align: right;
-    }
-    .video-url:hover {
-      color: #0052a3;
-    }
+    #videoInfo { overflow-wrap: anywhere; }
     button:disabled {
       background-color: #bdbdbd;
       cursor: default;
@@ -130,15 +61,6 @@
   <h3>Hack LMS</h3>
 
   <div id="mainContent">
-    <!-- 동영상 정보 표시 -->
-    <details class="video-info">
-      <summary>동영상 정보</summary>
-      <div class="video-info-row"><span class="meta-label">제목</span><span class="meta-value video-title" id="videoTitle">제목 불러오는 중...</span></div>
-      <div class="video-info-row"><span class="meta-label">URL</span><span class="video-url" id="videoUrl">URL 불러오는 중...</span></div>
-      <div class="video-info-row"><span class="meta-label">동영상 길이</span><span class="meta-value" id="videoLength">--:--</span></div>
-      <div class="video-info-row"><span class="meta-label">시청 길이</span><span class="meta-value" id="watchedLength">--:--</span></div>
-    </details>
-
     <div class="status-label">
       <span>학습 진도</span>
       <span id="completionStatus" style="font-size: 11px; padding: 2px 6px; border-radius: 10px; background: #eee; color: #666;">확인 중...</span>
@@ -168,6 +90,26 @@
   <div id="errorContent">
     <div class="error-msg">비디오 강의를 감지하지 못했습니다.</div>
   </div>
+
+  <details class="popup-details">
+    <summary>URL로 직접 다운로드</summary>
+    <form id="manualDownload">
+      <label for="manualUrl">다운로드 URL</label>
+      <input id="manualUrl" type="url" placeholder="https://…" required>
+      <button type="submit">URL 다운로드</button>
+      <output id="manualStatus" role="status"></output>
+    </form>
+  </details>
+
+  <details id="videoInfo">
+    <summary>동영상 정보</summary>
+    <ul>
+      <li>제목: <span id="videoTitle">제목 불러오는 중...</span></li>
+      <li>URL: <span id="videoUrl">URL 불러오는 중...</span></li>
+      <li>동영상 길이: <span id="videoLength">--:--</span></li>
+      <li>시청 길이: <span id="watchedLength">--:--</span></li>
+    </ul>
+  </details>
 
   <script src="index.js"></script>
 </body>

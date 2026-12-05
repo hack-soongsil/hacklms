@@ -19,16 +19,18 @@
         "*://commons.ssu.ac.kr/*"
     ],
     "action": {
-        "default_popup": "popup/index.html"
+        "default_popup": "src/popup/index.html"
     },
     "content_scripts": [
         {
             "matches": ["https://commons.ssu.ac.kr/*"],
-            "js": ["video-iframe-listener.js"],
+            "css": ["src/content-scripts/player-controls.css"],
+            "js": ["src/content-scripts/video-iframe-listener.js"],
             "all_frames": true
         }
     ],
     "background": {
-        "service_worker": "background.js"
+        "service_worker": "src/background/background.js",
+        "type": "module"
     }
 }

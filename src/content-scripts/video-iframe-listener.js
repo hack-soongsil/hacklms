@@ -90,6 +90,51 @@ function getVideoUrl() {
     return null;
 }
 
+function createVideoDownloadButton() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'hacklms-download-btn';
+    button.title = '동영상 다운로드';
+    button.setAttribute('aria-label', button.title);
+    button.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>';
+    button.addEventListener('click', async event => {
+        event.stopPropagation();
+        button.disabled = true;
+        try {
+            let videoUrl = getVideoUrl();
+            // if (!videoUrl) {
+            //     const captured = await chrome.runtime.sendMessage({ target: 'background', type: 'get-captured-mp4' });
+            //     videoUrl = captured?.videoUrl;
+            // }
+            // if (!videoUrl) throw new Error('영상을 재생한 뒤 다시 시도해 주세요.');
+
+            const filename = (document.title.trim() || 'video') + '.mp4';
+            const response = await chrome.runtime.sendMessage({ target: 'background', type: 'download-video', data: { videoUrl, filename } });
+            if (response?.downloadId == null) {
+                throw new Error(response?.errorMessage || '다운로드를 시작하지 못했습니다.');
+            }
+        } catch (error) {
+            alert('다운로드 실패: ' + error.message);
+        } finally {
+            button.disabled = false;
+        }
+    });
+    return button;
+}
+
+function mountVideoDownloadButton() {
+    const fullscreen = document.querySelector('#play-controller .vc-pctrl-buttons-bar > .vc-pctrl-fullscreen-btn');
+    if (!fullscreen || fullscreen.parentElement.querySelector('.hacklms-download-btn')) return;
+    fullscreen.after(createVideoDownloadButton());
+}
+
+mountVideoDownloadButton();
+new MutationObserver(records => {
+    if (records.some(record => Array.from(record.addedNodes).some(node => node.nodeType === Node.ELEMENT_NODE))) {
+        mountVideoDownloadButton();
+    }
+}).observe(document.documentElement, { childList: true, subtree: true });
+
 // ratechange 이벤트가 전파되지 않도록 막는 가드 함수
 const guard = (e) => { e.stopImmediatePropagation(); };
 

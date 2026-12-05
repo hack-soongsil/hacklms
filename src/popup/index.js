@@ -47,6 +47,26 @@ async function getVideoUrlFromFrame(tabId, frameId) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    document.getElementById('manualDownload').addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = event.currentTarget.querySelector('button');
+        const status = document.getElementById('manualStatus');
+        const url = new URL(document.getElementById('manualUrl').value.trim());
+        if (!['http:', 'https:'].includes(url.protocol)) {
+            status.textContent = 'HTTP 또는 HTTPS 주소를 입력하세요.';
+            return;
+        }
+        button.disabled = true;
+        status.textContent = '';
+        try {
+            await chrome.downloads.download({ url: url.href, saveAs: true });
+            status.textContent = '다운로드를 시작했습니다.';
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
     document.querySelector('h3').textContent = `Hack LMS v${chrome.runtime.getManifest().version}`;
     const mainContent = document.getElementById('mainContent');
     const errorContent = document.getElementById('errorContent');
@@ -88,7 +108,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     let videoUrl = await getVideoUrlFromFrame(tab.id, frameId) || await getCapturedMp4(tab.id);
     if (!videoUrl) {
         videoUrlElement.textContent = '영상 URL 캡처 중...';
-        videoUrlElement.style.color = '#999';
         downloadBtn.disabled = true;
         downloadBtn.textContent = '대기 중...';
         try {
@@ -130,9 +149,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         downloadBtn.textContent = '동영상 다운로드';
     } else {
         videoUrlElement.textContent = '영상 URL을 잡지 못했습니다. 페이지에서 영상을 한 번 재생한 뒤 popup을 다시 열어주세요.';
-        videoUrlElement.style.cursor = 'default';
-        videoUrlElement.style.color = '#999';
-        videoUrlElement.style.textDecoration = 'none';
         downloadBtn.disabled = true;
         downloadBtn.textContent = 'URL 없음';
     }
