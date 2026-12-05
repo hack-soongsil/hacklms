@@ -47,6 +47,26 @@ async function getVideoUrlFromFrame(tabId, frameId) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    document.getElementById('manualDownload').addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = event.currentTarget.querySelector('button');
+        const status = document.getElementById('manualStatus');
+        const url = new URL(document.getElementById('manualUrl').value.trim());
+        if (!['http:', 'https:'].includes(url.protocol)) {
+            status.textContent = 'HTTP 또는 HTTPS 주소를 입력하세요.';
+            return;
+        }
+        button.disabled = true;
+        status.textContent = '';
+        try {
+            await chrome.downloads.download({ url: url.href, saveAs: true });
+            status.textContent = '다운로드를 시작했습니다.';
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
     document.querySelector('h3').textContent = `Hack LMS v${chrome.runtime.getManifest().version}`;
     const mainContent = document.getElementById('mainContent');
     const errorContent = document.getElementById('errorContent');

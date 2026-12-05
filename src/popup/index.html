@@ -10,6 +10,7 @@
       color: #333;
     }
     h3 { margin: 0 0 15px 0; font-size: 16px; }
+    #manualUrl { box-sizing: border-box; width: 100%; margin: 4px 0 8px; padding: 6px; }
     
     /* 1. 메인 컨텐츠 */
     #mainContent { display: block; }
@@ -128,6 +129,12 @@
 </head>
 <body>
   <h3>Hack LMS</h3>
+  <form id="manualDownload">
+    <label for="manualUrl">다운로드 URL</label>
+    <input id="manualUrl" type="url" placeholder="https://…" required>
+    <button type="submit">URL 다운로드</button>
+    <output id="manualStatus" role="status"></output>
+  </form>
 
   <div id="mainContent">
     <!-- 동영상 정보 표시 -->
