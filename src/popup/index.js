@@ -108,7 +108,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     let videoUrl = await getVideoUrlFromFrame(tab.id, frameId) || await getCapturedMp4(tab.id);
     if (!videoUrl) {
         videoUrlElement.textContent = '영상 URL 캡처 중...';
-        videoUrlElement.style.color = '#999';
         downloadBtn.disabled = true;
         downloadBtn.textContent = '대기 중...';
         try {
@@ -150,9 +149,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         downloadBtn.textContent = '동영상 다운로드';
     } else {
         videoUrlElement.textContent = '영상 URL을 잡지 못했습니다. 페이지에서 영상을 한 번 재생한 뒤 popup을 다시 열어주세요.';
-        videoUrlElement.style.cursor = 'default';
-        videoUrlElement.style.color = '#999';
-        videoUrlElement.style.textDecoration = 'none';
         downloadBtn.disabled = true;
         downloadBtn.textContent = 'URL 없음';
     }
