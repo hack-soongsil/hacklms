@@ -27,17 +27,6 @@
       border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-bottom: 10px;
     }
     button:hover { background-color: #45a049; }
-    #downloadBtn {
-      background-color: #1976d2;
-    }
-    #downloadBtn:hover {
-      background-color: #1565c0;
-    }
-    #downloadBtn:disabled {
-      background-color: #bdbdbd;
-      cursor: default;
-    }
-    
     #videoInfo { overflow-wrap: anywhere; }
     button:disabled {
       background-color: #bdbdbd;
@@ -75,16 +64,6 @@
       </div>
     </div>
     <button id="completeBtn">학습 완료시키기</button>
-    <button id="downloadBtn" disabled>인트로가 끝난 후 다시 시도해주세요.</button>
-    <div style="font-size: 11px; color: #666; text-align: center; margin: -4px 0 10px;">다운로드 시작 후에는 popup을 닫아도 됩니다.</div>
-
-    <div style="margin-top: 12px;">
-      <label for="playbackSpeed" style="font-size: 13px; margin-bottom: 5px; display: block;">배속 조절</label>
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <input type="range" id="playbackSpeed" min="0.5" max="3" step="0.25" value="1" style="flex: 1;">
-        <span id="speedValue" style="font-size: 13px; min-width: 35px;">1x</span>
-      </div>
-    </div>
   </div> <!-- #mainContent -->
 
   <div id="errorContent">

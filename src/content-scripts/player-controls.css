@@ -1,3 +1,18 @@
+#play-controller .vc-pctrl-playback-rate-setbox:has(.hacklms-speed-control) {
+    width: 145px;
+    height: auto;
+}
+
+#play-controller .vc-pctrl-playback-rate-setbox:has(.hacklms-speed-control) .vc-pctrl-playback-rate-btn {
+    display: none;
+}
+
+#play-controller .hacklms-speed-control {
+    display: block;
+    width: calc(100% - 16px);
+    margin: 8px;
+}
+
 #play-controller .hacklms-download-btn {
     float: right;
     display: inline-flex;

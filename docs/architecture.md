@@ -56,22 +56,19 @@ Hack LMS는 Manifest V3 기반 Chrome 확장 프로그램입니다. 별도 빌�
 
 ### 영상 URL 확보와 다운로드
 
-영상 URL은 콘텐츠 스크립트가 플레이어와 로드된 리소스에서 찾습니다. 이 방법으로 찾지 못하면 서비스 워커가 CDN 요청에서 캡처한 URL을 사용합니다. 필요할 때는 재생 시작을 시도하고 URL을 다시 확인합니다.
+영상 URL은 콘텐츠 스크립트가 플레이어와 로드된 리소스에서 찾습니다. 이 방법으로 찾지 못하면 서비스 워커가 CDN 요청에서 캡처한 URL을 사용합니다.
 
-확보한 URL로 팝업이 다운로드를 요청하면 서비스 워커가 실제 다운로드를 실행합니다. 캡처한 URL은 탭별로 관리하며, 서비스 워커가 종료되어도 같은 브라우저 세션에서 다시 사용할 수 있도록 세션 저장소에도 보관합니다.
+플레이어의 다운로드 버튼이 영상 URL을 서비스 워커에 전달하면 서비스 워커가 실제 다운로드를 실행합니다. 캡처한 URL은 탭별로 관리하며, 서비스 워커가 종료되어도 같은 브라우저 세션에서 다시 사용할 수 있도록 세션 저장소에도 보관합니다.
 
-- [popup/index.js](../src/popup/index.js): `getVideoUrlFromFrame()`, `getCapturedMp4()`, 다운로드 버튼 처리
-- [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js): `getVideoUrl()`, `trigger-autoplay` 메시지 처리
+- [popup/index.js](../src/popup/index.js): `getVideoUrlFromFrame()`, `getCapturedMp4()`, 영상 URL 표시
+- [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js): `getVideoUrl()`, `createVideoDownloadButton()`
 - [video-capture.js](../src/background/video-capture.js)에서 탭별 영상 URL을 저장하고, [video-download.js](../src/background/video-download.js)에서 다운로드 요청을 처리합니다.
 
 서비스 워커는 [referer-rules.js](../src/background/referer-rules.js)에서 설치 및 시작 시 사용할 Referer 규칙을 등록합니다.
 
 ### 배속 제어
 
-팝업의 배속 입력을 콘텐츠 스크립트에 전달하고, 콘텐츠 스크립트가 실제 영상 요소를 제어합니다.
-
-- [popup/index.js](../src/popup/index.js): 배속 슬라이더 이벤트 처리
-- [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js): `getVideoElement()`, `get-video-playback-rate` 및 `set-video-playback-rate` 메시지 처리
+플레이어의 배속 슬라이더는 콘텐츠 스크립트에서 생성하고 입력을 처리합니다. [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js)
 
 ### 진도 조회와 학습 완료 처리
 
