@@ -24,6 +24,7 @@
     "content_scripts": [
         {
             "matches": ["https://commons.ssu.ac.kr/*"],
+            "css": ["src/content-scripts/player-controls.css"],
             "js": ["src/content-scripts/video-iframe-listener.js"],
             "all_frames": true
         }

@@ -16,7 +16,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             reportVideoProgress(message.data);
             return;
         case 'get-captured-mp4': {
-            const tabId = message.data?.tabId;
+            const tabId = sender.tab?.id ?? message.data?.tabId;
             getCapturedMp4(tabId)
                 .then(videoUrl => sendResponse({ videoUrl }))
                 .catch(error => sendResponse({ videoUrl: null, errorMessage: error.message }));
