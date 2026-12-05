@@ -24,11 +24,12 @@
     "content_scripts": [
         {
             "matches": ["https://commons.ssu.ac.kr/*"],
-            "js": ["src/content_scripts/video-iframe-listener.js"],
+            "js": ["src/content-scripts/video-iframe-listener.js"],
             "all_frames": true
         }
     ],
     "background": {
-        "service_worker": "src/background.js"
+        "service_worker": "src/background/background.js",
+        "type": "module"
     }
 }

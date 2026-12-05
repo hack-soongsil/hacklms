@@ -8,9 +8,9 @@ Hack LMS는 Manifest V3 기반 Chrome 확장 프로그램입니다. 별도 빌�
 
 | 구성 요소 | 역할 | 코드 |
 | --- | --- | --- |
-| 팝업 | 사용자 입력을 받고, 현재 탭의 영상 정보를 찾아 결과를 표시합니다. | [popup/index.js](/popup/index.js), [popup/index.html](../popup/index.html) |
-| 서비스 워커 | 영상 요청을 감지하고 다운로드와 진도 API 호출을 처리합니다. | [background.js](/background.js) |
-| 콘텐츠 스크립트 | 영상 플레이어 프레임 안에서 정보를 읽고 재생 속도를 제어합니다. | [video-iframe-listener.js](/video-iframe-listener.js) |
+| 팝업 | 사용자 입력을 받고, 현재 탭의 영상 정보를 찾아 결과를 표시합니다. | [popup/index.js](../src/popup/index.js), [popup/index.html](../src/popup/index.html) |
+| 서비스 워커 | 팝업 메시지를 기능별 모듈로 전달합니다. | [background.js](../src/background/background.js) |
+| 콘텐츠 스크립트 | 영상 플레이어 프레임 안에서 정보를 읽고 재생 속도를 제어합니다. | [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js) |
 | 확장 설정 | 각 구성 요소의 실행 위치와 접근 권한을 선언합니다. | [manifest.json](/manifest.json) |
 
 팝업, 백그라운드 서비스 워커, 콘텐츠 스크립트는 서로 메시지를 주고받으며 동작합니다.
@@ -51,8 +51,8 @@ Hack LMS는 Manifest V3 기반 Chrome 확장 프로그램입니다. 별도 빌�
 
 팝업이 열리면 활성 탭에서 토큰을 읽고 영상 프레임을 찾습니다. 선택한 프레임에서 영상 정보를 받아 화면을 구성하고, 필요한 정보가 있는 경우 진도를 조회합니다. 영상 감지와 진도 조회 가능 여부는 별도로 판단합니다.
 
-- [popup/index.js](/popup/index.js): `getToken()`, `findVideoFrame()`
-- [video-iframe-listener.js](/video-iframe-listener.js): `getVideoInfo()`
+- [popup/index.js](../src/popup/index.js): `getToken()`, `findVideoFrame()`
+- [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js): `getVideoInfo()`
 
 ### 영상 URL 확보와 다운로드
 
@@ -60,22 +60,22 @@ Hack LMS는 Manifest V3 기반 Chrome 확장 프로그램입니다. 별도 빌�
 
 확보한 URL로 팝업이 다운로드를 요청하면 서비스 워커가 실제 다운로드를 실행합니다. 캡처한 URL은 탭별로 관리하며, 서비스 워커가 종료되어도 같은 브라우저 세션에서 다시 사용할 수 있도록 세션 저장소에도 보관합니다.
 
-- [popup/index.js](/popup/index.js): `getVideoUrlFromFrame()`, `getCapturedMp4()`, 다운로드 버튼 처리
-- [video-iframe-listener.js](/video-iframe-listener.js): `getVideoUrl()`, `trigger-autoplay` 메시지 처리
-- [background.js](/background.js): `webRequest` 리스너, `storeCapturedMp4()`, `clearCapturedMp4()`, `download-video` 메시지 처리
+- [popup/index.js](../src/popup/index.js): `getVideoUrlFromFrame()`, `getCapturedMp4()`, 다운로드 버튼 처리
+- [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js): `getVideoUrl()`, `trigger-autoplay` 메시지 처리
+- [video-capture.js](../src/background/video-capture.js)에서 탭별 영상 URL을 저장하고, [video-download.js](../src/background/video-download.js)에서 다운로드 요청을 처리합니다.
 
-CDN 요청의 Referer 헤더를 설정하는 규칙도 서비스 워커에서 등록합니다. 관련 코드는 `setupRefererRule()`을 참고하세요.
+서비스 워커는 [referer-rules.js](../src/background/referer-rules.js)에서 설치 및 시작 시 사용할 Referer 규칙을 등록합니다.
 
 ### 배속 제어
 
 팝업의 배속 입력을 콘텐츠 스크립트에 전달하고, 콘텐츠 스크립트가 실제 영상 요소를 제어합니다.
 
-- [popup/index.js](/popup/index.js): 배속 슬라이더 이벤트 처리
-- [video-iframe-listener.js](/video-iframe-listener.js): `getVideoElement()`, `get-video-playback-rate` 및 `set-video-playback-rate` 메시지 처리
+- [popup/index.js](../src/popup/index.js): 배속 슬라이더 이벤트 처리
+- [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js): `getVideoElement()`, `get-video-playback-rate` 및 `set-video-playback-rate` 메시지 처리
 
 ### 진도 조회와 학습 완료 처리
 
 팝업이 전달한 토큰과 강의 정보를 사용해 서비스 워커가 LearningX API를 호출합니다. 조회 결과는 별도 메시지로 팝업에 전달합니다. 학습 완료 기능은 영상 프레임에서 얻은 URL을 통해 진도 갱신 요청을 수행합니다.
 
-- [background.js](/background.js): `getVideoStatus()`, `completeVideoProgress()`, `sendMessageToPopup()`
-- [popup/index.js](/popup/index.js): `set-video-progress` 및 `complete-video-progress-error` 메시지 처리
+- [video-progress.js](../src/background/video-progress.js)에서 진도를 조회하고 갱신 결과를 팝업에 전달합니다.
+- [popup/index.js](../src/popup/index.js): `set-video-progress` 및 `complete-video-progress-error` 메시지 처리
