@@ -29,10 +29,10 @@ async function findVideoFrame(tabId) {
     return null;
 }
 
-async function sendMessageToVideoFrame(tabId, frameId, type, data) {
+async function sendMessageToVideoFrame(tabId, frameId, type) {
     return await chrome.tabs.sendMessage(
         tabId,
-        { target: 'video-iframe', type, data },
+        { target: 'video-iframe', type },
         { frameId }
     );
 }
@@ -47,6 +47,26 @@ async function getVideoUrlFromFrame(tabId, frameId) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    document.getElementById('manualDownload').addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = event.currentTarget.querySelector('button');
+        const status = document.getElementById('manualStatus');
+        const url = new URL(document.getElementById('manualUrl').value.trim());
+        if (!['http:', 'https:'].includes(url.protocol)) {
+            status.textContent = 'HTTP 또는 HTTPS 주소를 입력하세요.';
+            return;
+        }
+        button.disabled = true;
+        status.textContent = '';
+        try {
+            await chrome.downloads.download({ url: url.href, saveAs: true });
+            status.textContent = '다운로드를 시작했습니다.';
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
     document.querySelector('h3').textContent = `Hack LMS v${chrome.runtime.getManifest().version}`;
     const mainContent = document.getElementById('mainContent');
     const errorContent = document.getElementById('errorContent');
@@ -78,64 +98,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 동영상 정보 표시
     document.getElementById('videoTitle').textContent = videoTitle || '제목 없음';
 
-    // 동영상 URL 가져오기 및 표시
-    // background의 webRequest listener가 캐시한 mp4 URL을 조회
-    // 파일명/경로가 다양함 (screen.mp4, main_(uuid).mp4 / contents, contents31, ssu-toast vs ssuin-object 등)
-    // 캐시 비어있으면 autoplay 트리거 후 일정시간 polling
-    const videoUrlElement = document.getElementById('videoUrl');
-    const downloadBtn = document.getElementById('downloadBtn');
-
-    let videoUrl = await getVideoUrlFromFrame(tab.id, frameId) || await getCapturedMp4(tab.id);
-    if (!videoUrl) {
-        videoUrlElement.textContent = '영상 URL 캡처 중...';
-        videoUrlElement.style.color = '#999';
-        downloadBtn.disabled = true;
-        downloadBtn.textContent = '대기 중...';
-        try {
-            const response = await sendMessageToVideoFrame(tab.id, frameId, 'trigger-autoplay');
-            videoUrl = response?.videoUrl ?? null;
-        } catch (e) { /* iframe missing — handled below */ }
-        const start = Date.now();
-        while (!videoUrl && Date.now() - start < 8000) {
-            await new Promise(r => setTimeout(r, 300));
-            videoUrl = await getVideoUrlFromFrame(tab.id, frameId) || await getCapturedMp4(tab.id);
-        }
-    }
-
-    if (videoUrl) {
-        videoUrlElement.textContent = videoUrl;
-        downloadBtn.disabled = false;
-        downloadBtn.addEventListener('click', async () => {
-            const originalText = downloadBtn.textContent;
-            const filename = `${videoTitle || 'video'}.mp4`;
-            downloadBtn.disabled = true;
-            try {
-                downloadBtn.textContent = '다운로드 요청 중...';
-                const response = await chrome.runtime.sendMessage({
-                    target: 'background',
-                    type: 'download-video',
-                    data: { videoUrl, filename }
-                });
-                if (!response?.downloadId) {
-                    throw new Error(response?.errorMessage || '다운로드를 시작하지 못했습니다.');
-                }
-                downloadBtn.textContent = '다운로드 시작됨';
-            } catch (err) {
-                alert(`다운로드 실패: ${err.message}`);
-            } finally {
-                downloadBtn.disabled = false;
-                setTimeout(() => { downloadBtn.textContent = originalText; }, 1500);
-            }
-        });
-        downloadBtn.textContent = '동영상 다운로드';
-    } else {
-        videoUrlElement.textContent = '영상 URL을 잡지 못했습니다. 페이지에서 영상을 한 번 재생한 뒤 popup을 다시 열어주세요.';
-        videoUrlElement.style.cursor = 'default';
-        videoUrlElement.style.color = '#999';
-        videoUrlElement.style.textDecoration = 'none';
-        downloadBtn.disabled = true;
-        downloadBtn.textContent = 'URL 없음';
-    }
+    const videoUrl = await getVideoUrlFromFrame(tab.id, frameId) || await getCapturedMp4(tab.id);
+    document.getElementById('videoUrl').textContent = videoUrl || '영상을 재생한 뒤 다시 확인해 주세요.';
 
     const completeBtn = document.getElementById('completeBtn');
     if (targetUrl && courseId && itemId && token) {
@@ -158,27 +122,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         completeBtn.textContent = '학습 진도 조작 미지원';
     }
 
-    // 배속 조절 이벤트
-    const speedSlider = document.getElementById('playbackSpeed');
-    const speedValue = document.getElementById('speedValue');
-    const {playbackRate} = await sendMessageToVideoFrame(tab.id, frameId, 'get-video-playback-rate');
-    speedSlider.value = playbackRate || 1.0;
-    speedValue.textContent = playbackRate + 'x';
-    speedSlider.addEventListener('input', () => {
-        speedValue.textContent = speedSlider.value + 'x';
-    });
-    speedSlider.addEventListener('change', async (e) => {
-        const newSpeed = parseFloat(e.target.value);
-        const {success, errorMessage} = await sendMessageToVideoFrame(
-            tab.id,
-            frameId,
-            'set-video-playback-rate',
-            { playbackRate: newSpeed }
-        );
-        if (!success) {
-            alert(`배속 조절 오류: ${errorMessage}`);
-        }
-    });
 });
 
 function formatSeconds(seconds) {

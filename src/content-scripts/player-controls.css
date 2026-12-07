@@ -1,0 +1,39 @@
+#play-controller .vc-pctrl-playback-rate-setbox:has(.hacklms-speed-control) {
+    width: 145px;
+    height: auto;
+}
+
+#play-controller .vc-pctrl-playback-rate-setbox:has(.hacklms-speed-control) .vc-pctrl-playback-rate-btn {
+    display: none;
+}
+
+#play-controller .hacklms-speed-control {
+    display: block;
+    width: calc(100% - 16px);
+    margin: 8px;
+}
+
+#play-controller .hacklms-download-btn {
+    float: right;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 100%;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
+
+#play-controller .hacklms-download-btn:hover,
+#play-controller .hacklms-download-btn:focus-visible {
+    background-color: rgb(255 255 255 / 16%);
+}
+
+#play-controller .hacklms-download-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}

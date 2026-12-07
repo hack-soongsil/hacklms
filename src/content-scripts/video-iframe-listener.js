@@ -90,11 +90,93 @@ function getVideoUrl() {
     return null;
 }
 
+function createVideoDownloadButton() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'hacklms-download-btn';
+    button.title = '동영상 다운로드';
+    button.setAttribute('aria-label', button.title);
+    button.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>';
+    button.addEventListener('click', async event => {
+        event.stopPropagation();
+        button.disabled = true;
+        try {
+            let videoUrl = getVideoUrl();
+            // if (!videoUrl) {
+            //     const captured = await chrome.runtime.sendMessage({ target: 'background', type: 'get-captured-mp4' });
+            //     videoUrl = captured?.videoUrl;
+            // }
+            // if (!videoUrl) throw new Error('영상을 재생한 뒤 다시 시도해 주세요.');
+
+            const filename = (document.title.trim() || 'video') + '.mp4';
+            const response = await chrome.runtime.sendMessage({ target: 'background', type: 'download-video', data: { videoUrl, filename } });
+            if (response?.downloadId == null) {
+                throw new Error(response?.errorMessage || '다운로드를 시작하지 못했습니다.');
+            }
+        } catch (error) {
+            alert('다운로드 실패: ' + error.message);
+        } finally {
+            button.disabled = false;
+        }
+    });
+    return button;
+}
+
+function mountVideoDownloadButton() {
+    const fullscreen = document.querySelector('#play-controller .vc-pctrl-buttons-bar > .vc-pctrl-fullscreen-btn');
+    if (!fullscreen || fullscreen.parentElement.querySelector('.hacklms-download-btn')) return;
+    fullscreen.after(createVideoDownloadButton());
+}
+
+function updatePlaybackRateSlider() {
+    const video = getVideoElement();
+    const menu = document.querySelector('#play-controller .vc-pctrl-playback-rate-setbox');
+    if (!video || !menu) return;
+    const rates = [1.0, 1.25, 1.5, 1.75, 2.0, 3.0];
+
+    let slider = menu.querySelector('.hacklms-speed-control');
+    if (!slider) {
+        slider = document.createElement('input');
+        slider.type = 'range';
+        slider.className = 'hacklms-speed-control';
+        slider.setAttribute('aria-label', '재생 배속');
+        menu.append(slider);
+    }
+
+    function setRate() {
+        const rate = rates[slider.valueAsNumber];
+        const toggle = menu.parentElement.querySelector('.vc-pctrl-playback-rate-toggle-btn');
+        if (toggle) toggle.textContent = 'x ' + rate.toFixed(2);
+        slider.setAttribute('aria-valuetext', rate + '배속');
+
+        video.removeEventListener('ratechange', guard, true);
+        video.addEventListener('ratechange', guard, true);
+        video.playbackRate = rate;
+    }
+    slider.min = 0;
+    slider.max = rates.length - 1;
+    slider.step = 1;
+    slider.value = Math.max(0, rates.findIndex(rate => rate === video.playbackRate));
+    setRate();
+    slider.oninput = setRate;
+}
+
+function mountPlayerControls() {
+    mountVideoDownloadButton();
+    updatePlaybackRateSlider();
+}
+
+new MutationObserver(records => {
+    if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node =>
+        node.nodeType === Node.ELEMENT_NODE))) {
+        mountPlayerControls();
+    }
+}).observe(document.documentElement, { childList: true, subtree: true });
+
 // ratechange 이벤트가 전파되지 않도록 막는 가드 함수
 const guard = (e) => { e.stopImmediatePropagation(); };
 
-// popup을 반복해 열어도 재생 클릭을 지나치게 자주 보내지 않는다.
-let lastAutoPlayAttempt = 0;
+mountPlayerControls();
 
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
     if (message.target !== 'video-iframe') return;
@@ -108,51 +190,6 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         }
         case "get-video-url": {
             sendResponse({ videoUrl: getVideoUrl() });
-            break;
-        }
-        case "trigger-autoplay": {
-            // background webRequest listener가 mp4 패킷을 캡처하도록 재생 버튼 클릭
-            const directUrl = getVideoUrl();
-            if (directUrl) {
-                sendResponse({ triggered: false, videoUrl: directUrl });
-                break;
-            }
-            if (Date.now() - lastAutoPlayAttempt < 10000) {
-                sendResponse({ triggered: false });
-                break;
-            }
-            // front-screen이 숨김/부재이면 이미 재생이 시작된 상태 — click 시 인트로 재시작될 수 있어 skip
-            const frontScreen = document.querySelector('#front-screen');
-            if (!frontScreen || frontScreen.offsetParent === null) {
-                sendResponse({ triggered: false, videoUrl: getVideoUrl() });
-                break;
-            }
-            const playButton = document.querySelector('#front-screen > div > div.vc-front-screen-btn-container > div.vc-front-screen-btn-wrapper.video1-btn > div')
-                || frontScreen.querySelector('.video1-btn [role="button"], .video1-btn, button');
-            playButton?.click();
-            lastAutoPlayAttempt = Date.now();
-            sendResponse({ triggered: Boolean(playButton), videoUrl: getVideoUrl() });
-            break;
-        }
-        case "get-video-playback-rate": {
-            const video = getVideoElement();
-            if (video) {
-                sendResponse({ playbackRate: video.playbackRate });
-            } else {
-                sendResponse({ playbackRate: 1.0 });
-            }
-            break;
-        }
-        case "set-video-playback-rate": {
-            const video = getVideoElement();
-            if (video) {
-                video.removeEventListener('ratechange', guard, true);
-                video.addEventListener('ratechange', guard, true);
-                video.playbackRate = message.data.playbackRate;
-                sendResponse({ success: true });
-            } else {
-                sendResponse({ success: false, errorMessage: 'video element not found' });
-            }
             break;
         }
         default:
