@@ -28,8 +28,8 @@
         },
         {
             "matches": ["https://commons.ssu.ac.kr/*"],
-            "css": ["src/content-scripts/player-controls.css"],
-            "js": ["src/content-scripts/video-iframe-listener.js"],
+            "css": ["src/content-scripts/commons-video-player-controls.css"],
+            "js": ["src/content-scripts/commons-video-player.js"],
             "all_frames": true
         }
     ],

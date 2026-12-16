@@ -10,7 +10,7 @@ Hack LMS는 Manifest V3 기반 Chrome 확장 프로그램입니다. 별도 빌�
 | --- | --- | --- |
 | 팝업 | 사용자 입력을 받고, 현재 탭의 영상 정보를 찾아 결과를 표시합니다. | [popup/index.js](../src/popup/index.js), [popup/index.html](../src/popup/index.html) |
 | 서비스 워커 | 팝업 메시지를 기능별 모듈로 전달합니다. | [background.js](../src/background/background.js) |
-| 콘텐츠 스크립트 | 영상 플레이어 프레임 안에서 정보를 읽고 재생 속도를 제어합니다. | [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js) |
+| 콘텐츠 스크립트 | 영상 플레이어 프레임 안에서 정보를 읽고 재생 속도를 제어합니다. | [commons-video-player.js](../src/content-scripts/commons-video-player.js) |
 | 확장 설정 | 각 구성 요소의 실행 위치와 접근 권한을 선언합니다. | [manifest.json](/manifest.json) |
 
 팝업, 백그라운드 서비스 워커, 콘텐츠 스크립트는 서로 메시지를 주고받으며 동작합니다.
@@ -19,7 +19,7 @@ Hack LMS는 Manifest V3 기반 Chrome 확장 프로그램입니다. 별도 빌�
 
 팝업은 `chrome.scripting.executeScript`로 스크립트를 주입하여 현재 탭의 토큰과 프레임 정보를 확인합니다.
 
-영상 플레이어는 별도 출처인 `commons.ssu.ac.kr`의 프레임에서 실행됩니다. 브라우저의 동일 출처 정책(SOP)으로 인해 팝업에서 해당 프레임의 DOM에 직접 접근할 수 없으므로, 프레임에 콘텐츠 스크립트(`video-iframe-listener.js`)를 주입하고 메시지를 주고받아 영상 정보를 얻거나 재생을 제어합니다.
+영상 플레이어는 별도 출처인 `commons.ssu.ac.kr`의 프레임에서 실행됩니다. 브라우저의 동일 출처 정책(SOP)으로 인해 팝업에서 해당 프레임의 DOM에 직접 접근할 수 없으므로, 프레임에 콘텐츠 스크립트(`commons-video-player.js`)를 주입하고 메시지를 주고받아 영상 정보를 얻거나 재생을 제어합니다.
 
 콘텐츠 스크립트는 manifest에 설정된 `https://commons.ssu.ac.kr/*` 패턴과 일치하는 모든 프레임에 주입됩니다(`all_frames: true`). 팝업은 이 중 `/em/` 경로의 프레임을 우선 탐색해 통신할 영상 프레임을 선택합니다.
 
@@ -52,7 +52,7 @@ Hack LMS는 Manifest V3 기반 Chrome 확장 프로그램입니다. 별도 빌�
 팝업이 열리면 활성 탭에서 토큰을 읽고 영상 프레임을 찾습니다. 선택한 프레임에서 영상 정보를 받아 화면을 구성하고, 필요한 정보가 있는 경우 진도를 조회합니다. 영상 감지와 진도 조회 가능 여부는 별도로 판단합니다.
 
 - [popup/index.js](../src/popup/index.js): `getToken()`, `findVideoFrame()`
-- [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js): `getVideoInfo()`
+- [commons-video-player.js](../src/content-scripts/commons-video-player.js): `getVideoInfo()`
 
 ### 영상 URL 확보와 다운로드
 
@@ -61,14 +61,14 @@ Hack LMS는 Manifest V3 기반 Chrome 확장 프로그램입니다. 별도 빌�
 플레이어의 다운로드 버튼이 영상 URL을 서비스 워커에 전달하면 서비스 워커가 실제 다운로드를 실행합니다. 캡처한 URL은 탭별로 관리하며, 서비스 워커가 종료되어도 같은 브라우저 세션에서 다시 사용할 수 있도록 세션 저장소에도 보관합니다.
 
 - [popup/index.js](../src/popup/index.js): `getVideoUrlFromFrame()`, `getCapturedMp4()`, 영상 URL 표시
-- [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js): `getVideoUrl()`, `createVideoDownloadButton()`
+- [commons-video-player.js](../src/content-scripts/commons-video-player.js): `getVideoUrl()`, `createVideoDownloadButton()`
 - [video-capture.js](../src/background/video-capture.js)에서 탭별 영상 URL을 저장하고, [video-download.js](../src/background/video-download.js)에서 다운로드 요청을 처리합니다.
 
 서비스 워커는 [referer-rules.js](../src/background/referer-rules.js)에서 설치 및 시작 시 사용할 Referer 규칙을 등록합니다.
 
 ### 배속 제어
 
-플레이어의 배속 슬라이더는 콘텐츠 스크립트에서 생성하고 입력을 처리합니다. [video-iframe-listener.js](../src/content-scripts/video-iframe-listener.js)
+플레이어의 배속 슬라이더는 콘텐츠 스크립트에서 생성하고 입력을 처리합니다. [commons-video-player.js](../src/content-scripts/commons-video-player.js)
 
 ### 진도 조회와 학습 완료 처리
 
