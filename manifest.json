@@ -23,6 +23,12 @@
     },
     "content_scripts": [
         {
+            "matches": ["https://canvas.ssu.ac.kr/*"],
+            "css": ["src/content-scripts/weekly-learning-popup-button.css"],
+            "all_frames": true,
+            "match_about_blank": true
+        },
+        {
             "matches": ["https://canvas.ssu.ac.kr/courses/*/external_tools/71"],
             "js": ["src/content-scripts/add-weekly-learning-popup-button.js"]
         },

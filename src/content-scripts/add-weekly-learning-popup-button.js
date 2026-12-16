@@ -40,8 +40,13 @@ function addButton(row, viewUrls) {
     const button = row.ownerDocument.createElement('button');
     button.type = 'button';
     button.className = 'hacklms-weekly-popup';
-    button.textContent = '팝업으로 열기';
-    // button.textContent = '새 탭으로 열기';
+    button.title = '팝업으로 열기';
+    button.setAttribute('aria-label', title + ' 팝업으로 열기');
+    button.innerHTML = `
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/>
+        </svg>`;
     button.addEventListener('click', event => {
         event.preventDefault();
         event.stopPropagation();
