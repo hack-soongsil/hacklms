@@ -22,6 +22,7 @@
 
 - [기여 가이드](.github/CONTRIBUTING.md): 개발 환경 설정, 디버깅, 검증 및 PR 작성 방법
 - [코드 구조](docs/architecture.md): 구성 요소의 역할과 동작 흐름
+- [배포 가이드](docs/deployment.md)에서 Chrome 웹 스토어 배포 설정과 새 버전 제출 방법을 확인할 수 있습니다.
 
 ## 영감을 얻은 프로젝트
 
