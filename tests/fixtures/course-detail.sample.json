@@ -1,0 +1,181 @@
+[
+  {
+    "module_id": 1,
+    "title": "예시 1주차",
+    "week_position": 1,
+    "position": 1,
+    "published": true,
+    "unlock_at": "2026-03-02T00:00:00+09:00",
+    "module_items": [
+      {
+        "module_item_id": 1,
+        "content_id": 101,
+        "title": "예시 동영상",
+        "content_type": "attendance_item",
+        "position": 1,
+        "indent": 0,
+        "published": true,
+        "completion_determinable": true,
+        "completed": true,
+        "content_data": {
+          "week_position": 1,
+          "lesson_position": 1,
+          "unlock_at": "2026-03-02T00:00:00+09:00",
+          "due_at": "2026-03-08T23:59:00+09:00",
+          "lock_at": "2026-03-10T23:59:00+09:00",
+          "use_attendance": true,
+          "late_at": "2026-03-10T23:59:00+09:00",
+          "item_content_type": "commons",
+          "item_content_data": {
+            "content_type": "movie",
+            "view_url": "https://example.com/view/1"
+          }
+        }
+      },
+      {
+        "module_item_id": 2,
+        "content_id": 102,
+        "title": "예시 발표 자료",
+        "content_type": "attendance_item",
+        "position": 2,
+        "indent": 0,
+        "published": true,
+        "completion_determinable": true,
+        "completed": false,
+        "content_data": {
+          "week_position": 1,
+          "lesson_position": 1,
+          "unlock_at": "2026-03-02T00:00:00+09:00",
+          "due_at": "2026-03-08T23:59:00+09:00",
+          "lock_at": "2026-03-10T23:59:00+09:00",
+          "use_attendance": false,
+          "late_at": "2026-03-10T23:59:00+09:00",
+          "item_content_type": "commons",
+          "item_content_data": {
+            "content_type": "file",
+            "file_name": "slides.pptx",
+            "view_url": "https://example.com/view/2"
+          }
+        }
+      },
+      {
+        "module_item_id": 3,
+        "content_id": 103,
+        "title": "예시 Commons Zoom",
+        "content_type": "attendance_item",
+        "position": 3,
+        "indent": 0,
+        "published": true,
+        "completion_determinable": true,
+        "completed": false,
+        "content_data": {
+          "week_position": 1,
+          "lesson_position": 1,
+          "unlock_at": "2026-03-02T00:00:00+09:00",
+          "due_at": "2026-03-08T23:59:00+09:00",
+          "lock_at": "2026-03-10T23:59:00+09:00",
+          "use_attendance": true,
+          "late_at": "2026-03-10T23:59:00+09:00",
+          "item_content_type": "commons",
+          "item_content_data": {
+            "content_type": "zoom",
+            "view_url": "https://example.com/view/3"
+          }
+        }
+      },
+      {
+        "module_item_id": 4,
+        "content_id": 104,
+        "title": "예시 화상 수업",
+        "content_type": "attendance_item",
+        "position": 4,
+        "indent": 0,
+        "published": true,
+        "completion_determinable": true,
+        "completed": false,
+        "content_data": {
+          "week_position": 1,
+          "lesson_position": 1,
+          "unlock_at": "2026-03-02T00:00:00+09:00",
+          "due_at": "2026-03-08T23:59:00+09:00",
+          "lock_at": "2026-03-10T23:59:00+09:00",
+          "use_attendance": true,
+          "late_at": "2026-03-10T23:59:00+09:00",
+          "item_content_type": "video_conference",
+          "item_content_data": {
+            "attendance_rate": null,
+            "schedule_time": "2026-03-04T10:00:00+09:00",
+            "duration": 50,
+            "join_url": "https://example.com/meet/4",
+            "meeting_started": false,
+            "meeting_ended": false
+          }
+        }
+      },
+      {
+        "module_item_id": 5,
+        "content_id": 105,
+        "title": "예시 스마트 출결",
+        "content_type": "attendance_item",
+        "position": 5,
+        "indent": 0,
+        "published": true,
+        "completion_determinable": true,
+        "completed": false,
+        "content_data": {
+          "week_position": 1,
+          "lesson_position": 1,
+          "unlock_at": "2026-03-02T00:00:00+09:00",
+          "due_at": "2026-03-08T23:59:00+09:00",
+          "lock_at": "2026-03-10T23:59:00+09:00",
+          "use_attendance": true,
+          "late_at": "2026-03-10T23:59:00+09:00",
+          "item_content_type": "smart_attendance",
+          "item_content_data": {
+            "qr_mode": false,
+            "closed": false
+          }
+        }
+      },
+      {
+        "module_item_id": 6,
+        "content_id": 106,
+        "title": "예시 퀴즈",
+        "content_type": "quiz",
+        "position": 6,
+        "indent": 0,
+        "published": true,
+        "completion_determinable": true,
+        "completed": false,
+        "content_data": {
+          "week_position": 1,
+          "lesson_position": 1,
+          "unlock_at": "2026-03-02T00:00:00+09:00",
+          "due_at": "2026-03-08T23:59:00+09:00",
+          "lock_at": "2026-03-10T23:59:00+09:00",
+          "points_possible": 10,
+          "quiz_question_count": 2
+        }
+      },
+      {
+        "module_item_id": 7,
+        "content_id": 107,
+        "title": "예시 과제",
+        "content_type": "assignment",
+        "position": 7,
+        "indent": 0,
+        "published": true,
+        "completion_determinable": true,
+        "completed": false,
+        "content_data": {
+          "week_position": 1,
+          "lesson_position": 1,
+          "unlock_at": "2026-03-02T00:00:00+09:00",
+          "due_at": "2026-03-08T23:59:00+09:00",
+          "lock_at": "2026-03-10T23:59:00+09:00",
+          "points_possible": 10
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+button.hacklms-weekly-popup {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    vertical-align: middle;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    padding: 0;
+    margin-inline-start: 4px;
+    cursor: pointer;
+}
+button.hacklms-weekly-popup:hover {
+    background: color-mix(in srgb, currentColor 6%, transparent);
+}
+button.hacklms-weekly-popup:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
