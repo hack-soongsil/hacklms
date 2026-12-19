@@ -67,3 +67,30 @@ jobs:
             publish) npx --yes chrome-webstore-upload-cli@4 --source "$RUNNER_TEMP/hacklms.zip" ;;
             *) exit 1 ;;
           esac
+
+  release:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: hacklms
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(unzip -p hacklms.zip manifest.json | jq -er '.version')
+          tag="v$version"
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" \
+            --jq ".[] | select(.ref == \"refs/tags/$tag\") | .object.sha")
+          if [[ -n "$existing" && "$existing" != "$GITHUB_SHA" ]]; then
+            echo "::error::Tag $tag already points to another object."
+            exit 1
+          fi
+          asset="hacklms-$tag.zip"
+          mv hacklms.zip "$asset"
+          gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$tag" --generate-notes
