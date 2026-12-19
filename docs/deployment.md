@@ -1,8 +1,16 @@
 # Chrome 웹 스토어 배포
 
-저장소 관리자가 GitHub Actions에서 [배포 워크플로](../.github/workflows/cd.yml)를 직접 실행하면 `main`의 코드를 빌드해 [Hack LMS](https://chromewebstore.google.com/detail/hack-lms/ogjjhamelnijhhnfjjbpmjjjjdeebmoi) 심사를 요청합니다. PR 생성이나 병합만으로는 배포되지 않습니다.
+GitHub Actions에서 [배포 워크플로](../.github/workflows/cd.yml)를 수동으로 실행할 때 `mode`를 선택합니다. 모든 모드는 선택한 브랜치에서 [CI 스크립트](../scripts/ci.sh)로 ZIP을 빌드하고 검증한 뒤 `hacklms` 아티팩트로 저장합니다.
 
-## 최초 설정
+| 모드 | 검증 후 동작 |
+| --- | --- |
+| `build` (기본값) | 웹 스토어에 접속하지 않고 종료합니다. 배포 환경이나 인증 정보 없이 실행할 수 있습니다. |
+| `upload` | [Hack LMS](https://chromewebstore.google.com/detail/hack-lms/ogjjhamelnijhhnfjjbpmjjjjdeebmoi)에 실제 ZIP을 초안으로 업로드합니다. 심사는 요청하지 않습니다. |
+| `publish` | ZIP을 새로 업로드하고 심사를 요청합니다. |
+
+이미 `upload`로 올린 초안을 그대로 제출하려면 개발자 대시보드에서 심사를 요청하세요. `publish`는 다시 업로드하므로 새 버전이 필요합니다.
+
+## 최초 설정 (`upload`, `publish`)
 
 1. [Chrome 웹 스토어 API 가이드](https://developer.chrome.com/docs/webstore/using-api)에 따라 Google Cloud에서 API를 활성화하고 OAuth 클라이언트를 만듭니다. Hack LMS 게시 권한이 있는 계정으로 `https://www.googleapis.com/auth/chromewebstore` 범위의 갱신 토큰을 발급받습니다.
 2. GitHub 저장소의 **Settings → Environments**에서 `chrome-web-store` 환경을 만듭니다. **Deployment branches and tags**에서 **Selected branches and tags**를 선택하고 브랜치 `main`만 허용합니다. 다른 브랜치의 워크플로에서 배포 자격 증명을 사용할 수 없도록 이 제한을 먼저 설정합니다.
@@ -15,14 +23,11 @@
 | Environment secret | `CWS_CLIENT_SECRET` | OAuth 클라이언트 보안 비밀 |
 | Environment secret | `CWS_REFRESH_TOKEN` | 게시자 계정의 갱신 토큰 |
 
-## 새 버전 제출
+## 실행 방법
 
-1. [manifest.json](../manifest.json)의 `version`을 마지막으로 업로드한 버전보다 높입니다.
-2. PR의 CI 결과를 확인하고 변경 사항을 `main`에 병합합니다.
-3. GitHub 저장소에서 **Actions → Publish to Chrome Web Store → Run workflow**를 열고 `main`을 선택해 실행합니다. 최초 실행자와 재실행자 모두 저장소 관리자 권한이 필요합니다.
-4. 실행 로그에서 **Upload and submit for review** 단계의 결과를 확인합니다.
-
-워크플로는 [CI 스크립트](../scripts/ci.sh)로 ZIP을 만들고 검증합니다. 이어서 [chrome-webstore-upload-cli](https://github.com/fregante/chrome-webstore-upload-cli) 4.x를 실행해 검증한 ZIP을 업로드하고 심사를 요청합니다.
+1. 웹 스토어에 업로드할 경우 [manifest.json](../manifest.json)의 `version`을 마지막 업로드보다 높이고 변경 사항을 `main`에 병합합니다.
+2. **Actions → Publish to Chrome Web Store → Run workflow**에서 브랜치와 `mode`를 선택합니다. 빌드만 테스트할 때는 작업 브랜치를, 웹 스토어에 업로드할 때는 `main`을 선택합니다.
+3. 실행 결과에서 `build` 작업과 아티팩트를 확인합니다. `upload`와 `publish`에서는 `deploy` 작업이 [chrome-webstore-upload-cli](https://github.com/fregante/chrome-webstore-upload-cli) 4.x로 검증된 ZIP을 업로드합니다.
 
 ## 배포 상태 확인
 

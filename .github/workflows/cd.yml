@@ -1,19 +1,25 @@
 name: Publish to Chrome Web Store
+run-name: Chrome Web Store · ${{ inputs.mode }} · ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "build (검증만), upload (초안 업로드), publish (업로드 및 심사 제출)"
+        type: choice
+        required: true
+        default: build
+        options:
+          - build
+          - upload
+          - publish
 
 permissions:
   contents: read
 
-concurrency:
-  group: chrome-web-store
-  cancel-in-progress: false
-
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment: chrome-web-store
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -24,11 +30,40 @@ jobs:
           node-version: 24
       - name: Build and validate Chrome extension
         run: bash scripts/ci.sh "$RUNNER_TEMP/hacklms.zip"
-      - name: Upload and submit for review
+      - uses: actions/upload-artifact@v6
+        with:
+          name: hacklms
+          path: ${{ runner.temp }}/hacklms.zip
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: inputs.mode == 'upload' || inputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    environment: chrome-web-store
+    concurrency:
+      group: chrome-web-store
+      cancel-in-progress: false
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: hacklms
+          path: ${{ runner.temp }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Chrome Web Store · ${{ inputs.mode }}
         env:
+          MODE: ${{ inputs.mode }}
           EXTENSION_ID: ogjjhamelnijhhnfjjbpmjjjjdeebmoi
           PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
           CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
           REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
-        run: npx --yes chrome-webstore-upload-cli@4 --source "$RUNNER_TEMP/hacklms.zip"
+        run: |
+          case "$MODE" in
+            upload) npx --yes chrome-webstore-upload-cli@4 upload --source "$RUNNER_TEMP/hacklms.zip" ;;
+            publish) npx --yes chrome-webstore-upload-cli@4 --source "$RUNNER_TEMP/hacklms.zip" ;;
+            *) exit 1 ;;
+          esac
