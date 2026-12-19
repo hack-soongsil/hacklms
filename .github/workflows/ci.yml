@@ -1,0 +1,26 @@
+name: Extension CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Build and validate Chrome extension
+        run: bash scripts/ci.sh "$RUNNER_TEMP/hacklms.zip"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: hacklms
+          path: ${{ runner.temp }}/hacklms.zip
+          if-no-files-found: error
